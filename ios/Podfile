@@ -31,5 +31,32 @@ target 'RevolutionThroughHistory' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'fmt'
+
+      target.build_configurations.each do |build_config|
+        build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+
+        definitions = build_config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] || ['$(inherited)']
+        definitions = definitions.split(/\s+/) if definitions.is_a?(String)
+        definitions << 'FMT_USE_CONSTEVAL=0' unless definitions.include?('FMT_USE_CONSTEVAL=0')
+        build_config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = definitions
+      end
+    end
+
+    fmt_base_headers = [
+      'fmt/include/fmt/base.h',
+      'Headers/Public/fmt/fmt/base.h',
+      'Headers/Private/fmt/fmt/base.h',
+    ].map { |path| File.join(installer.sandbox.root.to_s, path) }
+
+    fmt_base_headers.each do |header_path|
+      next unless File.exist?(header_path)
+
+      contents = File.read(header_path)
+      patched = contents.gsub(/#\s*define FMT_USE_CONSTEVAL 1/, '#  define FMT_USE_CONSTEVAL 0')
+      File.write(header_path, patched) if patched != contents
+    end
   end
 end
