@@ -11,7 +11,7 @@ workflows:
         bundle_identifier: com.bertyvikolsd.bertyvujikofew
       vars:
         APP_STORE_APPLE_ID: 6781527859
-        BUNDLE_ID: 'com.bertyvikolsd.bertyvujikofew
+        BUNDLE_ID: 'com.bertyvikolsd.bertyvujikofew'
         XCODE_WORKSPACE: 'RevolutionThroughHistory.xcworkspace'
         XCODE_SCHEME: 'RevolutionThroughHistory'
     scripts:
